@@ -155,27 +155,31 @@
     
     
   async function perguntarAgente(mensagem, historico = []) {
-  
     const response = await fetch(
       "https://caixa-ape-da-milla.onrender.com/agente-financeiro",
       {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          mensagem,
-          historico
-        })
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mensagem, historico })
       }
     );
-  
-    const data = await response.json();
-  
-    if (!response.ok) {
-      throw new Error(data.error || "Erro ao consultar agente.");
+ 
+    let data;
+    try {
+      data = await response.json();
+    } catch {
+      throw new Error(`O servidor respondeu de forma inválida (HTTP ${response.status}).`);
     }
-  
+ 
+    if (!response.ok) {
+      const detalhe = data.details || data.error || "Erro desconhecido ao consultar o agente.";
+      throw new Error(`${detalhe} (HTTP ${response.status})`);
+    }
+ 
+    if (!data.resposta) {
+      throw new Error("O servidor não retornou uma resposta do agente.");
+    }
+ 
     return data.resposta;
   }
   
