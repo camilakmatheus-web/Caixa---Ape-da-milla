@@ -381,59 +381,192 @@ app.post("/resetar", async (req, res) => {
   }
 });
 
+
+
+// ================================================
+// 🤖 AGENTE FINANCEIRO - GOOGLE GEMINI
+// ================================================
+
+app.post("/agente-financeiro", async (req, res) => {
+  try {
+    const { mensagem, historico = [] } = req.body;
+
+    // VALIDAR PERGUNTA
+    if (!mensagem || typeof mensagem !== "string") {
+      return res.status(400).json({
+        error: "Digite uma pergunta para o agente."
+      });
+    }
+
+    // VERIFICAR CHAVE DO GEMINI
+    if (!process.env.GEMINI_API_KEY) {
+      return res.status(500).json({
+        error: "Chave GEMINI_API_KEY não configurada no servidor."
+      });
+    }
+
+    // BUSCAR DADOS REAIS DO MONGODB
+    const caixa = await Caixa.findOne({}).lean();
+
+    if (!caixa) {
+      return res.status(404).json({
+        error: "Nenhum dado encontrado no banco de dados."
+      });
+    }
+
+    // ORGANIZAR DADOS FINANCEIROS
+    const dadosFinanceiros = {
+      produtos: (caixa.produtos || []).slice(-500),
+      categoriasProdutos: caixa.categoriasProdutos || [],
+      categoriasDespesas: caixa.categoriasDespesas || [],
+      vendas: (caixa.vendas || []).slice(-500),
+      pendentes: (caixa.pendentes || []).slice(-500),
+      clientes: (caixa.clientes || []).slice(-500),
+      despesas: (caixa.despesas || []).slice(-500),
+      anotacoes: (caixa.anotacoes || []).slice(-200),
+      consumos: (caixa.consumos || []).slice(-200),
+      caixaAtual: caixa.caixa || 0,
+      ajusteCaixa: caixa.ajusteCaixa || 0
+    };
+
+    // INSTRUÇÕES DO AGENTE
+    const instrucoes = `
+Você é o AGENTE FINANCEIRO INTELIGENTE do Sistema Caixa.
+
+Você trabalha como analista financeiro e administrador
+da loja, utilizando exclusivamente os dados reais
+fornecidos pelo MongoDB.
+
+SUAS RESPONSABILIDADES:
+
+1. Analisar vendas e faturamento.
+2. Calcular lucro e margem de lucro quando os dados disponíveis permitirem.
+3. Analisar despesas e gastos.
+4. Analisar o saldo do caixa.
+5. Acompanhar produtos e estoque.
+6. Identificar produtos mais vendidos.
+7. Analisar clientes e pendências.
+8. Analisar consumos internos.
+9. Identificar problemas financeiros.
+10. Produzir relatórios e comparações.
+
+REGRAS IMPORTANTES:
+
+- Nunca invente vendas, valores ou informações.
+- Utilize os dados fornecidos como fonte da verdade.
+- Diferencie faturamento, lucro e saldo de caixa.
+- Não considere vendas canceladas como faturamento.
+- Identifique vendas pendentes e pagamentos recebidos.
+- Se faltar informação, explique o que está faltando.
+- Faça cálculos com precisão.
+- Responda em português brasileiro.
+- Seja direto, inteligente e profissional.
+- Utilize reais (R$) nos valores.
+- Explique os cálculos quando necessário.
+- Não altere dados do banco. Você é um agente de análise, não de execução de operações.
+
+Você deve conhecer profundamente a estrutura financeira desta loja e ajudar o proprietário a tomar decisões melhores.
+`;
+
+    // PREPARAR HISTÓRICO
+    const conversas = Array.isArray(historico)
+      ? historico
+          .filter(item =>
+            ["user", "assistant"].includes(item.role) &&
+            typeof item.content === "string"
+          )
+          .slice(-12)
+          .map(item => ({
+            role: item.role === "assistant" ? "model" : "user",
+            parts: [{ text: item.content.slice(0, 5000) }]
+          }))
+      : [];
+
+    // MONTAR CONTEÚDO PARA O GEMINI
+    const contents = [
+      ...conversas,
+      {
+        role: "user",
+        parts: [{
+          text:
+            "DADOS ATUAIS DO SISTEMA CAIXA:\n" +
+            JSON.stringify(dadosFinanceiros) +
+            "\n\nPERGUNTA DO USUÁRIO:\n" +
+            mensagem
+        }]
+      }
+    ];
+
+    // CONSULTAR GOOGLE GEMINI
+    const resposta = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": process.env.GEMINI_API_KEY
+        },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: instrucoes }]
+          },
+          contents,
+          generationConfig: {
+            temperature: 0.4,
+            maxOutputTokens: 4096
+          }
+        })
+      }
+    );
+
+    const resultado = await resposta.json();
+
+    // TRATAR ERROS DA API
+    if (!resposta.ok) {
+      console.log("ERRO GEMINI:", resultado);
+
+      return res.status(502).json({
+        error: "Erro ao consultar inteligência artificial.",
+        details:
+          resultado.error?.message ||
+          "Erro na API do Gemini."
+      });
+    }
+
+    // EXTRAIR RESPOSTA
+    const texto = resultado.candidates?.[0]?.content?.parts
+      ?.map(item => item.text || "")
+      .join("\n")
+      .trim();
+
+    if (!texto) {
+      return res.status(502).json({
+        error: "O Gemini não retornou uma resposta."
+      });
+    }
+
+    // DEVOLVER RESPOSTA AO FRONTEND
+    return res.json({
+      success: true,
+      resposta: texto
+    });
+
+  } catch (err) {
+    console.log("ERRO AGENTE FINANCEIRO:", err);
+
+    return res.status(500).json({
+      error: "Erro interno do agente financeiro."
+    });
+  }
+});
+
+
+
 app.listen(PORT, () => {
   console.log(`🚀 Servidor rodando na porta ${PORT}`);
 });
 
-app.put("/cancelar-venda/:id", async (req, res) => {
-  try {
 
-    const userId = req.userId;
-
-    const caixa = await Caixa.findOne({ userId });
-
-    if (!caixa) {
-      return res.status(404).json({ error: "Caixa não encontrado" });
-    }
-
-    const venda = caixa.vendas.find(v => v.id === req.params.id);
-
-    if (!venda) {
-      return res.status(404).json({ error: "Venda não encontrada" });
-    }
-
-    if (venda.status === "cancelada") {
-      return res.status(400).json({ error: "Venda já cancelada" });
-    }
-
-    // 🔴 MARCA COMO CANCELADA
-    venda.status = "cancelada";
-
-    // 🔴 VOLTA ESTOQUE
-    const produto = caixa.produtos.find(p => p.id === venda.produtoId);
-
-    if (produto) {
-      if (produto.estoque != null) {
-  produto.estoque += venda.quantidade;
-}
-
-      // 🔴 AJUSTA RANKING
-      if (produto.vendidos !== undefined) {
-        produto.vendidos -= venda.quantidade;
-      }
-    }
-
-    // 🔴 AJUSTA CAIXA (FATURAMENTO)
-    caixa.caixa -= venda.valor;
-
-    await caixa.save();
-
-    res.json({ success: true });
-
-  } catch (err) {
-    res.status(500).json({ error: "Erro ao cancelar venda" });
-  }
-});
 
 
 

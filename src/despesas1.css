@@ -1,0 +1,760 @@
+/* =========================================================
+   DESPESAS — layout organizado e responsivo
+   Este arquivo complementa o CSS principal sem alterar
+   o visual das demais telas do sistema.
+   ========================================================= */
+
+.despesas-page {
+  --desp-bg: #10141c;
+  --desp-card: #171e29;
+  --desp-card-2: #1d2735;
+  --desp-border: rgba(255,255,255,.09);
+  --desp-text: #f4f7fb;
+  --desp-muted: #9ba8b8;
+  --desp-green: #22c55e;
+  --desp-red: #fb6472;
+  --desp-blue: #55a7ff;
+  --desp-orange: #f5a524;
+  width: 100%;
+  color: var(--desp-text);
+  box-sizing: border-box;
+}
+
+.despesas-page *,
+.despesas-page *::before,
+.despesas-page *::after {
+  box-sizing: border-box;
+}
+
+.despesas-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 0 0 22px;
+  padding: 4px 0;
+}
+
+.despesas-header h2 {
+  margin: 5px 0 6px;
+  color: var(--desp-text);
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 800;
+  letter-spacing: -.7px;
+}
+
+.despesas-header p,
+.despesas-card-titulo p,
+.despesas-lista-topo p {
+  margin: 0;
+  color: var(--desp-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.despesas-eyebrow,
+.despesas-etiqueta {
+  display: inline-block;
+  color: #f5b544;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.despesas-btn-consumo,
+.despesas-btn-registrar,
+.despesas-btn-secundario,
+.despesas-criar-categoria button,
+.despesas-btn-historico,
+.despesas-limpar-filtro {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  transition: transform .18s ease, filter .18s ease, border-color .18s ease;
+}
+
+.despesas-btn-consumo:hover,
+.despesas-btn-registrar:hover:not(:disabled),
+.despesas-btn-secundario:hover,
+.despesas-criar-categoria button:hover:not(:disabled),
+.despesas-btn-historico:hover,
+.despesas-limpar-filtro:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.despesas-btn-consumo {
+  flex: 0 0 auto;
+  padding: 11px 15px;
+  border-radius: 11px;
+  background: #26364a;
+  border: 1px solid rgba(85,167,255,.28);
+  color: #cfe6ff;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.despesas-resumo {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+  padding: 18px 20px;
+  border: 1px solid rgba(251,100,114,.2);
+  border-radius: 16px;
+  background: linear-gradient(110deg, rgba(251,100,114,.13), rgba(29,39,53,.96) 68%);
+}
+
+.despesas-resumo-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  border-radius: 14px;
+  background: rgba(251,100,114,.15);
+  color: #ff8791;
+  font-size: 28px;
+  font-weight: 900;
+}
+
+.despesas-resumo div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.despesas-resumo span {
+  color: #c3ccd8;
+  font-size: 12px;
+}
+
+.despesas-resumo strong {
+  color: #ff8791;
+  font-size: clamp(24px, 4vw, 30px);
+  line-height: 1.15;
+}
+
+.despesas-resumo small {
+  color: var(--desp-muted);
+  font-size: 11px;
+}
+
+.despesas-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(230px, .8fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.despesas-coluna-principal,
+.despesas-coluna-lateral {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.despesas-card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--desp-border);
+  border-radius: 17px;
+  background: linear-gradient(145deg, #1a2330, #141b25);
+  box-shadow: 0 12px 30px rgba(0,0,0,.17);
+}
+
+.despesas-card-titulo,
+.despesas-lista-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.despesas-card-titulo h3,
+.despesas-lista-topo h3,
+.despesas-dicas h3 {
+  margin: 5px 0 5px;
+  color: var(--desp-text);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.despesas-icone-card {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border: 1px solid rgba(245,165,36,.2);
+  border-radius: 12px;
+  background: rgba(245,165,36,.1);
+  color: #ffc45d;
+  font-size: 23px;
+}
+
+.despesas-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.despesas-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.despesas-campo-categoria {
+  grid-column: 1 / -1;
+}
+
+.despesas-campo > span {
+  color: #dce4ee;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.despesas-campo > span b {
+  color: var(--desp-red);
+}
+
+.despesas-campo input,
+.despesas-campo select,
+.despesas-valor-wrap,
+.despesas-criar-categoria input {
+  width: 100%;
+  min-width: 0;
+  min-height: 45px;
+  padding: 11px 13px;
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 10px;
+  outline: none;
+  background: #101722;
+  color: #f4f7fb;
+  font: inherit;
+  font-size: 13px;
+}
+
+.despesas-campo input:focus,
+.despesas-campo select:focus,
+.despesas-criar-categoria input:focus {
+  border-color: #55a7ff;
+  box-shadow: 0 0 0 3px rgba(85,167,255,.12);
+}
+
+.despesas-campo input::placeholder,
+.despesas-criar-categoria input::placeholder {
+  color: #738195;
+}
+
+.despesas-campo select:invalid {
+  color: #9ba8b8;
+}
+
+.despesas-aviso-campo {
+  color: #f5b544;
+  font-size: 10px;
+}
+
+.despesas-valor-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.despesas-valor-wrap > span {
+  color: #7ed6a0;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.despesas-valor-wrap input {
+  min-height: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.despesas-valor-wrap input:focus {
+  border: 0;
+  box-shadow: none;
+}
+
+.despesas-form-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 17px;
+}
+
+.despesas-btn-registrar {
+  min-height: 45px;
+  flex: 1 1 230px;
+  padding: 11px 16px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: 0 7px 18px rgba(22,163,74,.18);
+}
+
+.despesas-btn-registrar:disabled {
+  cursor: not-allowed;
+  opacity: .38;
+  filter: grayscale(.35);
+  box-shadow: none;
+}
+
+.despesas-btn-secundario {
+  min-height: 45px;
+  padding: 10px 14px;
+  border: 1px solid rgba(85,167,255,.22);
+  border-radius: 10px;
+  background: rgba(85,167,255,.09);
+  color: #cfe6ff;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.despesas-alerta-categoria {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 15px;
+  padding: 12px 13px;
+  border: 1px solid rgba(245,165,36,.25);
+  border-radius: 10px;
+  background: rgba(245,165,36,.08);
+  color: #f7d18a;
+  font-size: 12px;
+}
+
+.despesas-alerta-categoria span {
+  color: #c4b18d;
+  font-size: 11px;
+}
+
+.despesas-criar-categoria {
+  display: flex;
+  gap: 9px;
+  margin-bottom: 14px;
+}
+
+.despesas-criar-categoria button {
+  flex: 0 0 auto;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: #29415b;
+  color: #d7ebff;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.despesas-criar-categoria button:disabled {
+  cursor: not-allowed;
+  opacity: .4;
+}
+
+.despesas-categorias-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.despesas-categoria-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  padding: 8px 11px;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 999px;
+  background: #111a26;
+  color: #cbd5e1;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.despesas-categoria-chip > span {
+  color: #8aa0b8;
+  font-size: 10px;
+}
+
+.despesas-categoria-chip.ativa {
+  border-color: #55a7ff;
+  background: rgba(85,167,255,.16);
+  color: #e4f2ff;
+  box-shadow: 0 0 0 2px rgba(85,167,255,.08);
+}
+
+.despesas-categoria-chip.cor-0 > span,
+.despesas-item-icone.cor-0 { color: #6dd69a; }
+.despesas-categoria-chip.cor-1 > span,
+.despesas-item-icone.cor-1 { color: #f5b544; }
+.despesas-categoria-chip.cor-2 > span,
+.despesas-item-icone.cor-2 { color: #67b5ff; }
+.despesas-categoria-chip.cor-3 > span,
+.despesas-item-icone.cor-3 { color: #c39aff; }
+.despesas-categoria-chip.cor-4 > span,
+.despesas-item-icone.cor-4 { color: #ff8b9b; }
+.despesas-categoria-chip.cor-5 > span,
+.despesas-item-icone.cor-5 { color: #55d3cf; }
+
+.despesas-vazio-categorias {
+  margin: 2px 0;
+  color: var(--desp-muted);
+  font-size: 12px;
+}
+
+.despesas-dicas {
+  border-color: rgba(85,167,255,.18);
+  background: linear-gradient(145deg, rgba(42,75,108,.34), #17212e);
+}
+
+.despesas-dicas h3 {
+  margin-top: 9px;
+  line-height: 1.35;
+}
+
+.despesas-dicas p {
+  margin: 9px 0 17px;
+  color: #b7c4d3;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.despesas-legenda {
+  display: grid;
+  gap: 10px;
+  padding-top: 13px;
+  border-top: 1px solid rgba(255,255,255,.09);
+}
+
+.despesas-legenda span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #c8d2df;
+  font-size: 11px;
+}
+
+.despesas-ponto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.ponto-verde { background: #22c55e; }
+.ponto-vermelho { background: #fb6472; }
+.ponto-azul { background: #55a7ff; }
+
+.despesas-btn-historico {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid rgba(245,165,36,.22);
+  border-radius: 13px;
+  background: rgba(245,165,36,.08);
+  color: #ffe0a1;
+  text-align: left;
+}
+
+.despesas-btn-historico > span:first-child {
+  font-size: 22px;
+}
+
+.despesas-btn-historico > span:nth-child(2) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.despesas-btn-historico strong {
+  font-size: 12px;
+}
+
+.despesas-btn-historico small {
+  color: #b9a77f;
+  font-size: 10px;
+}
+
+.despesas-btn-historico > b {
+  font-size: 22px;
+}
+
+.despesas-lista-card {
+  margin-top: 16px;
+}
+
+.despesas-lista-topo {
+  align-items: center;
+  margin-bottom: 13px;
+}
+
+.despesas-limpar-filtro {
+  padding: 8px 11px;
+  border: 1px solid rgba(85,167,255,.25);
+  border-radius: 9px;
+  background: rgba(85,167,255,.1);
+  color: #b9dcff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.despesas-itens {
+  display: grid;
+  gap: 8px;
+}
+
+.despesas-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 12px;
+  background: rgba(8,13,20,.48);
+}
+
+.despesas-item-icone {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 11px;
+  background: rgba(251,100,114,.1);
+  color: #fb8791;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.despesas-item-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.despesas-item-info strong {
+  color: #f4f7fb;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.despesas-item-info > span {
+  color: #83baff;
+  font-size: 11px;
+}
+
+.despesas-item-info small {
+  color: #8794a5;
+  font-size: 10px;
+}
+
+.despesas-item-valor {
+  flex: 0 0 auto;
+  color: #ff8791;
+  font-size: 13px;
+  text-align: right;
+}
+
+.despesas-estado-vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 34px 14px;
+  text-align: center;
+}
+
+.despesas-estado-vazio > span {
+  margin-bottom: 10px;
+  font-size: 32px;
+  opacity: .8;
+}
+
+.despesas-estado-vazio strong {
+  color: #e5ebf3;
+  font-size: 14px;
+}
+
+.despesas-estado-vazio p {
+  margin: 6px 0 0;
+  color: #8f9bad;
+  font-size: 11px;
+}
+
+@media (max-width: 850px) {
+  .despesas-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .despesas-coluna-lateral {
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+  }
+}
+
+@media (max-width: 560px) {
+  .despesas-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .despesas-btn-consumo {
+    width: 100%;
+  }
+
+  .despesas-card {
+    padding: 15px;
+    border-radius: 14px;
+  }
+
+  .despesas-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .despesas-campo-categoria {
+    grid-column: auto;
+  }
+
+  .despesas-form-acoes {
+    flex-direction: column;
+  }
+
+  .despesas-btn-registrar,
+  .despesas-btn-secundario {
+    width: 100%;
+  }
+
+  .despesas-criar-categoria {
+    flex-direction: column;
+  }
+
+  .despesas-criar-categoria button {
+    min-height: 42px;
+  }
+
+  .despesas-coluna-lateral {
+    grid-template-columns: 1fr;
+  }
+
+  .despesas-item {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .despesas-item-valor {
+    width: 100%;
+    padding-left: 50px;
+    text-align: left;
+  }
+
+  .despesas-lista-topo {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+
+/* ===== Ajustes de histórico por categoria e telas pequenas ===== */
+.despesas-historico-categoria {
+  margin-top: 16px;
+  border-color: rgba(85,167,255,.24);
+  background: linear-gradient(145deg, #1a2635, #141b25);
+}
+.despesas-filtros-periodo {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto auto;
+  align-items: end;
+  gap: 10px;
+  padding: 14px;
+  margin: 0 0 14px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 12px;
+  background: rgba(8,13,20,.38);
+}
+.despesas-filtros-periodo .despesas-campo input {
+  min-width: 0;
+  width: 100%;
+  color-scheme: dark;
+}
+.despesas-aplicar-filtro,
+.despesas-limpar-periodo {
+  min-height: 44px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.despesas-aplicar-filtro {
+  border: 1px solid rgba(34,197,94,.28);
+  background: linear-gradient(135deg,#168348,#11683a);
+  color: #fff;
+}
+.despesas-limpar-periodo {
+  border: 1px solid rgba(255,255,255,.12);
+  background: #202b39;
+  color: #d7e1ed;
+}
+.despesas-historico-resumo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  border: 1px solid rgba(251,100,114,.2);
+  border-radius: 11px;
+  background: rgba(251,100,114,.07);
+}
+.despesas-historico-resumo div { display:flex; flex-direction:column; gap:3px; }
+.despesas-historico-resumo span { color:#b9c5d3; font-size:11px; }
+.despesas-historico-resumo strong { color:#ff8791; font-size:21px; }
+.despesas-historico-resumo small { color:#9ba8b8; font-size:11px; text-align:right; }
+
+@media (max-width: 600px) {
+  .despesas-page { width:100%; max-width:100%; min-width:0; overflow-x:clip; padding-left:0; padding-right:0; }
+  .despesas-page h2 { font-size:23px; line-height:1.2; overflow-wrap:anywhere; }
+  .despesas-page h3 { font-size:16px; line-height:1.3; overflow-wrap:anywhere; }
+  .despesas-header { gap:12px; margin-bottom:14px; }
+  .despesas-header p, .despesas-card-titulo p, .despesas-lista-topo p { font-size:12px; overflow-wrap:anywhere; }
+  .despesas-resumo { gap:11px; padding:14px; margin-bottom:14px; }
+  .despesas-resumo-icon { width:40px; height:40px; flex-basis:40px; }
+  .despesas-resumo strong { font-size:24px; overflow-wrap:anywhere; }
+  .despesas-card { width:100%; max-width:100%; min-width:0; padding:13px; }
+  .despesas-form-grid { grid-template-columns:minmax(0,1fr); gap:12px; }
+  .despesas-campo, .despesas-campo input, .despesas-campo select, .despesas-valor-wrap { min-width:0; max-width:100%; }
+  .despesas-campo input, .despesas-campo select { font-size:16px; }
+  .despesas-criar-categoria { min-width:0; }
+  .despesas-criar-categoria input { min-width:0; width:100%; font-size:16px; }
+  .despesas-categorias-lista { gap:7px; }
+  .despesas-categoria-chip { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+  .despesas-coluna-lateral { grid-template-columns:minmax(0,1fr); }
+  .despesas-item { display:grid; grid-template-columns:34px minmax(0,1fr); gap:9px; padding:11px; }
+  .despesas-item-icone { width:34px; height:34px; }
+  .despesas-item-info { min-width:0; overflow-wrap:anywhere; }
+  .despesas-item-valor { grid-column:2; width:auto; padding:0; text-align:left; font-size:13px; }
+  .despesas-lista-topo { gap:10px; }
+  .despesas-limpar-filtro { max-width:100%; white-space:normal; }
+  .despesas-filtros-periodo { grid-template-columns:minmax(0,1fr); padding:11px; gap:10px; }
+  .despesas-aplicar-filtro, .despesas-limpar-periodo { width:100%; white-space:normal; }
+  .despesas-historico-resumo { align-items:flex-start; flex-direction:column; }
+  .despesas-historico-resumo small { text-align:left; }
+}
